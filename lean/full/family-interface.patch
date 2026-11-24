@@ -1,0 +1,8 @@
+--- a/Formalism/SharpRestriction/GenusPolyhedralBounds/RelativeIndexClassSets/TheoremZeroBundledOfLift.lean
++++ b/Formalism/SharpRestriction/GenusPolyhedralBounds/RelativeIndexClassSets/TheoremZeroBundledOfLift.lean
+@@ -1 +1,2 @@
++import ThetaFamilyComparison
+ import Formalism.PeriodIntegrals.OrbitalBoundsConclusion.LengthBaseT0
+@@ -19 +20 @@
+-  theorem_zero_split_of_lengths lenBase_all lenPoleL_all
++  concl_via_family_depth

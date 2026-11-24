@@ -1,0 +1,36 @@
+--- a/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/GeoStOfPageSt.lean
++++ b/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/GeoStOfPageSt.lean
+@@ -1,3 +1,4 @@
++import ThetaProjectorAtTies
+ import Development.AbelianVarietyTheory.Proofs.DivisorProofs.GeometricFromPageEstimate
+ import Development.AutomorphicArithmetic.ThetaCorrespondence.ThetaPairLifts.ThirdPlaceSeries.CohomologicalCsdTempered
+ import Development.AutomorphicArithmetic.ThetaCorrespondence.ThetaPairLifts.ThirdPlaceSeries.ExportSt
+@@ -21,9 +22,10 @@
+ theorem geoSt_of_pageSt_alt : _root_.GlobalTheory.BigOn.PageStatement → _root_.GlobalTheory.BigOn.GeometricStatement' := by
+   intro hP
+   obtain ⟨CK, xa, HR⟩ := runsHold_of_ties
++  obtain ⟨xd, projector⟩ := exists_projector_bound_of_ties
+   obtain ⟨xb, HL⟩ := leaves_sup_span_data CK
+   obtain ⟨Cd, HD⟩ := leafDepth_all_record
+-  refine ((hP.and (GlobalTheory.T.runNumericalConditions_hold_along_family xa)).and (GlobalTheory.T.runNumericalConditions_hold_along_family xb)).imp fun Fm CH _ H => ?_
++  refine ((hP.and (GlobalTheory.T.runNumericalConditions_hold_along_family (max xa xd))).and (GlobalTheory.T.runNumericalConditions_hold_along_family xb)).imp fun Fm CH _ H => ?_
+   obtain ⟨⟨⟨c0, hc0⟩, ⟨ya, hya⟩⟩, ⟨yb, hyb⟩⟩ := H
+   refine ⟨max c0 Cd, fun c hc hbad => ?_⟩
+   obtain ⟨x0, hx0⟩ := hc0 c ((le_max_left _ _).trans hc) hbad
+@@ -37,11 +39,13 @@
+   have hcore := hmore.2.1
+   have hown := hrec.2
+   have hch := (_root_.GlobalTheory.T.links2_of_single_index_twisted _ _ _ _ _ _ _ _ _ _ p hrows hmore.1).1
+-  have hRH := HR _ _ _ _ _ _ _ (F2 p) _ _ _ _ _ _ (Fm.ex x hx i).kap_def _ _ hcore hrec.1.ok hown pna
++  have hRH := HR _ _ _ _ _ _ _ (F2 p) _ _ _ _ _ _ (Fm.ex x hx i).kap_def _ _ hcore hrec.1.ok hown (pna.mono (le_max_left _ _))
+   obtain ⟨hSup, hSpan, hS, hData⟩ := HL _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ O hrec.1 hcore hown pnb hRH hch.grp
+     hch.tup.mu_conj hch.tup.mu_off hch.tup.mu_ne
+-  refine ⟨hSup, hSpan, hS, hData, hasIndexBound_of_runs CK _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ O hrec.1 hcore hown hRH hSup hSpan
+-    hOb, fun C CH' => ?_⟩
++  obtain ⟨a, r₁, r₂, hpairs⟩ := projector CK _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ O hrec.1 hcore hown hRH
++    (pna.mono (le_max_right _ _)) hSup hSpan hOb
++  have hidx : HasIndexBound O := ⟨O.Th, a, r₁, r₂, _, cuts_of_depth_pairs _ hSup hS hpairs⟩
++  refine ⟨hSup, hSpan, hS, hData, hidx, fun C CH' => ?_⟩
+   exact HD _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ O hrec.1 _ hPg hSz hx3 hkb (indefinitePoint_splitPartContent_eq_forcedContent p C CH')
+     ((le_max_right _ _).trans hc) (le_of_eq pna.2.1.symm) hxe
+ end GlobalTheory.BigOn

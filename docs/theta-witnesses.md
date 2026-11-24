@@ -78,7 +78,35 @@ To compare identical conclusions, `concl_via_family_depth` returns the upstream 
 | Same original theorem with the projector patch | 3,027 | 2,480,087 |
 | Direct family proof with the projector patch | 3,028 | 2,467,109 |
 
-Relative to pinned upstream the combined change saves 25,748 nodes (1.03%) and six declarations. Holding the projector patch fixed, the direct proof saves 12,978 nodes and adds one declaration. The audit of the family producer finds both `levelsExcessDesc` and `sumC`. It finds none of `localIdx`, `qlen_of_idx`, `threeForms_of` or the original family theorem. The replacement calls `qlen_of_idx` at the public boundary to recover the subspace conclusion. These counts measure the closure of one theorem. Downstream theorems can share dependencies through other paths, so the saving for the full RH entry point requires its own measurement. The independent kernel checker replayed the direct producer, normalized run, selector theorem and comparison theorem. The later row replay now passes at 200,000 heartbeats. A separate coordinate equality lets the kernel identify the two quotient lengths by reflexivity. `exists_two_run_rows` carries each selected family's allowance into its projector inequality. `rem_of_rows` uses that same allowance for the weighted sum over upstairs places at a form tie. The assembly into the classical theorem's paired index bound timed out while applying this lemma to the concrete family. The full-root measurement was stopped before it produced a count. [Row conversion](../lean/candidates/ThetaFamilyRow.lean) · [Both selectors](../lean/candidates/ThetaRunRows.lean) · [Tied weighted sum](../lean/candidates/ThetaTieRows.lean)
+Relative to pinned upstream the combined change saves 25,748 nodes (1.03%) and six declarations. Holding the projector patch fixed, the direct proof saves 12,978 nodes and adds one declaration. The audit of the family producer finds both `levelsExcessDesc` and `sumC`. It finds none of `localIdx`, `qlen_of_idx`, `threeForms_of` or the original family theorem. The replacement calls `qlen_of_idx` at the public boundary to recover the subspace conclusion. These counts measure the closure of one theorem. Downstream theorems can share dependencies through other paths, so the saving for the full RH entry point requires its own measurement. The independent kernel checker replayed the direct producer, normalized run, selector theorem and comparison theorem. The later row replay now passes at 200,000 heartbeats. A separate coordinate equality lets the kernel identify the two quotient lengths by reflexivity. `exists_two_run_rows` carries each selected family's allowance into its projector inequality. `rem_of_rows` uses that same allowance for the weighted sum over upstairs places at a form tie. The first attempt to apply this lemma to the concrete family timed out. The paired construction below now compiles. [Row conversion](../lean/candidates/ThetaFamilyRow.lean) · [Both selectors](../lean/candidates/ThetaRunRows.lean) · [Tied weighted sum](../lean/candidates/ThetaTieRows.lean)
+
+### From the two selectors to the classical RH theorem
+
+For each inhabited selector class and each row, `exists_two_row_packages` chooses the base allowance once. `exists_rem_of_rows` uses that witness both for the weighted sum and for the row at every place tied to the representative. If the class is empty, its remainder is zero. `depthPairs_of_classes` puts the two functions in the appropriate fields and checks each member of the conjugate pair. The coefficient-field involution required by the universally quantified row lemma can be instantiated with `starRingOfComm`. The host involution still enters the original depth identity. [Family package](../lean/full/ThetaRowPackages.lean) · [Pair packaging](../lean/full/ThetaPairAssembly.lean) · [Concrete arithmetic theorem](../lean/full/ThetaProjectorAtTies.lean)
+
+The replacement for `geoSt_of_pageSt_alt` takes the maximum of the original threshold and the row threshold. It uses the two independent witnesses at that common page and passes the paired estimate back through `cuts_of_depth_pairs` to the public `HasIndexBound` interface. Other rank and twist arguments use that interface. The geometry still calls `runsHold_of_ties` for its leaf hypotheses. The compiled family and geometric replacements retain the pinned declarations' exact types. [Geometric caller](../lean/full/geometric-interface.patch) · [Public index-bound conversion](../lean/full/ThetaDepthPairs.lean)
+
+The full-root audit starts at `Main.lean`'s `riemannHypothesis` and follows constants in the types and bodies of the compiled project declarations. It counts each reached declaration once. For identical declarations shared by both variants, the expression counts cancel. For changed or exclusive declarations, it counts the type and body separately after sharing identical subexpressions within each. Imported Lean and mathlib declarations are outside the project count. [Root audit](../lean/ClosureDelta.lean)
+
+| Compiled route from `riemannHypothesis` | Reachable project declarations | Change in declarations | Change in type and body expression nodes |
+| --- | ---: | ---: | ---: |
+| Pinned upstream | 1,271,001 | 0 | 0 |
+| Family replacement only | 1,271,021 | +20 | +80,173 |
+| Family replacement and paired projector rows | 1,271,042 | +41 | +232,389 |
+
+The family-only comparison counted 27,846 nodes on the original side of the changed or exclusive declarations and 108,019 on the trial side. The paired comparison counted 163,056 and 395,445 respectively. Adding the paired integration to the family replacement therefore costs a further **152,216 nodes** at this root. The isolated comparison above used the projector patch. This full-root experiment uses additive modules and preserves the public subspace interface.
+
+Lean 4.33.1 compiled the pinned `Main.lean` against the two replacement modules and the cached upstream imports. The resulting `riemannHypothesis` has the same type and proof term as upstream. The compiled `geoSt_of_pageSt_alt` reaches `exists_projector_bound_of_ties`, and the kernel independently replayed the new assembly and both replacement entry points.
+
+To repeat the full comparison, start with two copies of the pinned Lean project. Prepare the overlay in an empty directory, copy it into the trial checkout, and build both. To measure the family-only control, use a fresh trial checkout and add `--family-only` to the preparation command.
+
+```sh
+python3 lean/full/prepare.py "$ORIGINAL_BUILD" "$OVERLAY"
+cp -R "$OVERLAY/." "$TRIAL_BUILD/"
+(cd "$ORIGINAL_BUILD" && lake build +Main:olean)
+(cd "$TRIAL_BUILD" && lake build +Main:olean)
+python3 lean/measure_root.py "$ORIGINAL_BUILD" "$TRIAL_BUILD"
+```
 
 Use the Lean 4.33.1 upstream checkouts described in the [projector replay](../direct-projector-replay.md). The two commands run the original audit in the pristine checkout and the family proofs and audits in the patched one.
 

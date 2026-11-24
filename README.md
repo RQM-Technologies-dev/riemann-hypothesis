@@ -44,7 +44,7 @@ At that family theorem, the direct proof with the projector patch reaches 25,748
 
 **Two-run test.** Lean accepts the depth bound when the existing arithmetic runs supply their subspace estimates. At the theorem that consumes their output, the depth route reaches 527 project declarations and 708,156 expression nodes. The pinned upstream route reaches 508 and 677,821. Reconstructing the depth count at this point costs more than it saves. [Experiment, baselines and replay](docs/theta-witnesses.md#testing-the-existing-two-run-output)
 
-**Open globally.** The next step is to pass the family allowances into the arithmetic row. The recorded Lean check for `rowOfFamily` timed out. An end-to-end saving in proof size or runtime remains unverified until the modified `Main` is replayed and measured. [Row integration status](docs/theta-witnesses.md#direct-construction-and-same-statement-comparison)
+**Full RH comparison.** The concrete paired index bound now compiles. Both runs carry their own theta-family allowance through the projector row and its weighted sum. The pinned `Main.lean` compiles with the replacements. From `riemannHypothesis`, the integrated route reaches **41 more project declarations and 232,389 more expression nodes** than pinned upstream. [Full-root measurement and replay](docs/theta-witnesses.md#from-the-two-selectors-to-the-classical-rh-theorem)
 
 ## Earlier RQM research
 
