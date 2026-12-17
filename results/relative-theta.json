@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-17",
+  "scope": "Standalone Lean algebra and height implications. Synthetic matrices only. No upstream replay.",
+  "lean": "Lean (version 4.35.0, x86_64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "sha256": {
+    "lean/RelativeTheta.lean": "157ca580711c62bb0d33a2acb555ed8b3e1d23b5921a3da90dd1f6c1d5a50149",
+    "experiments/relative_theta.py": "e26c101728607d3138645c058cc401a15de13bcf76844f126c772a5ea10875a8"
+  },
+  "audit": [
+    "'RelativeTheta.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RelativeTheta.witness' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RelativeTheta.lower' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RelativeTheta.fixed_det' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RelativeTheta.joint_height' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RelativeTheta.J_sq' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RelativeTheta.J_anti' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RelativeTheta.intertwine' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RelativeTheta.swap' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RelativeTheta.factor' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RelativeTheta.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "numpy": "2.2.6",
+  "checks": [
+    "192 numerical comparisons passed",
+    "k=1, mixed=I, v_p(volume)=2, v_p(compression)=-2",
+    "k=2, mixed=I, v_p(volume)=4, v_p(compression)=-4",
+    "k=8, mixed=I, v_p(volume)=16, v_p(compression)=-16",
+    "k=32, mixed=I, v_p(volume)=64, v_p(compression)=-64"
+  ]
+}

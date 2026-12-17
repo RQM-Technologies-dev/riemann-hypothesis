@@ -93,6 +93,7 @@ The full-root audit starts at `Main.lean`'s `riemannHypothesis` and follows cons
 | Pinned upstream | 1,271,001 | 0 | 0 |
 | Family replacement only | 1,271,021 | +20 | +80,173 |
 | Family replacement and paired projector rows | 1,271,042 | +41 | +232,389 |
+| Paired projector rows via place-specific minors | 1,271,070 | +69 | +270,984 |
 
 The family-only comparison counted 27,846 nodes on the original side of the changed or exclusive declarations and 108,019 on the trial side. The paired comparison counted 163,056 and 395,445 respectively. Adding the paired integration to the family replacement therefore costs a further **152,216 nodes** at this root. The isolated comparison above used the projector patch. This full-root experiment uses additive modules and preserves the public subspace interface.
 
@@ -114,6 +115,22 @@ Use the Lean 4.33.1 upstream checkouts described in the [projector replay](../di
 python3 lean/replay_transport.py --family-original "$ORIGINAL_BUILD"
 python3 lean/replay_transport.py --family-depth "$PATCHED_BUILD"
 ```
+
+## Place-specific minors in the two arithmetic runs
+
+Fix a selected family, a base place λ and an admissible depth e. Write M for its local ambient lattice, Θ for its theta lattice, π for the local uniformizer, and r for its chosen allowance at λ. For bases of Θ and M, let D be the determinant of the inclusion Θ → M. Lean proves the following divisibility for every selection of k ambient columns and n−k theta columns. Here Δ is their determinant in the ambient basis.
+
+$$
+D \mid \pi^{\lfloor r\rfloor+ ek}\Delta .
+$$
+
+Choosing coordinate vectors for the ambient columns gives the complementary minors, up to sign. Keeping the statement as divisibility also covers vanishing minors. For the forward implication, factor the inclusion through A = πᵉM + Θ. The order of the determinant of Θ → A equals the length of A/Θ. For the converse, expand the determinant of a basis of A by writing each column as a scaled ambient column plus a theta column. All terms satisfy the divisibility. Cancelling the nonzero determinant of A → M recovers the same length bound. [DVR equivalence](../lean/minors/MinorLength.lean) · [Application at one place](../lean/minors/ThetaMinorBounds.lean)
+
+Each selector starts from its own chosen theta family and its existing local length estimate. It uses that family's original point data, nonnegative allowance and weighted sum. No division between the two families or places is needed. The projector row takes the minor inequalities as its arithmetic input and uses the converse above before ramification. The family derivation and this row avoid the arbitrary-subspace estimate. The geometric caller still supplies the public subspace bound to downstream consumers. The experiment therefore tests a change of representation of the measured family defect. It does not derive a new geometric estimate for the minors independently of the length calculation. [Both families](../lean/minors/MinorRunSelectors.lean) · [Projector row](../lean/minors/ThetaRunRows.lean)
+
+At the full RH root, the minor route costs another **38,595 expression nodes and 28 project declarations** over the paired depth route. Against pinned upstream the audit counts 163,056 nodes on the original side of the changed or exclusive declarations and 434,040 on the trial side. Lean 4.33.1 compiled the pinned Main against the replacement using the cached upstream modules. Its RH theorem has exactly the upstream statement and top-level proof term. A separate Lean kernel replay checked the four minor-route modules and Main.
+
+To reproduce this variant, add `--place-minors` to the overlay preparation command above and use a fresh trial checkout.
 
 ## Testing the existing two-run output
 

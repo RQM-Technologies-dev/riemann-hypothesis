@@ -1,0 +1,508 @@
+{
+  "proof": {
+    "commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
+    "src_tree": "b834f80c6399db99d54ce171ba541c4a95a4f90f",
+    "external_modules": [
+      "Mathlib"
+    ],
+    "src": {
+      "files": 794,
+      "lines": 112827,
+      "code_lines": 76149,
+      "code_nonspace_chars": 4511672
+    },
+    "main_import_closure": {
+      "files": 794,
+      "lines": 112827,
+      "code_lines": 76149,
+      "code_nonspace_chars": 4511672
+    },
+    "outside_main": [],
+    "standalone": {
+      "ThetaIndexBound.lean": {
+        "lines": 250,
+        "code_lines": 225,
+        "code_nonspace_chars": 6689
+      },
+      "ThetaPairingObstruction.lean": {
+        "lines": 77,
+        "code_lines": 65,
+        "code_nonspace_chars": 2129
+      },
+      "TwistedVolume.lean": {
+        "lines": 73,
+        "code_lines": 50,
+        "code_nonspace_chars": 1804
+      },
+      "RelativeTheta.lean": {
+        "lines": 199,
+        "code_lines": 157,
+        "code_nonspace_chars": 5066
+      }
+    },
+    "lift_volume_module": {
+      "lines": 127,
+      "code_lines": 89,
+      "code_nonspace_chars": 5398
+    },
+    "theorem_c_module": {
+      "lines": 92,
+      "code_lines": 58,
+      "code_nonspace_chars": 3187
+    },
+    "removed_edge_for_diagnostic_only": [
+      "New.Endgame.LongForms",
+      "New.Rows.LiftVolumeHeight"
+    ],
+    "lost_modules": [
+      "Lib.Shimura.ComplexTheta.PeriodVanishing",
+      "New.Rows.CartanIntegrality",
+      "New.Rows.ComparisonForms",
+      "New.Rows.HeckeValueHeight",
+      "New.Rows.LiftVolumeHeight",
+      "New.Rows.MemberOrthogonality"
+    ],
+    "lost_sizes": {
+      "files": 6,
+      "lines": 904,
+      "code_lines": 685,
+      "code_nonspace_chars": 41944
+    },
+    "required_imports": [
+      "New.Rows.ComparisonForms",
+      "New.Rows.HeckeValueHeight"
+    ],
+    "lost_after_restoring_inputs": [
+      "New.Rows.LiftVolumeHeight"
+    ],
+    "restored_input_sizes": {
+      "files": 5,
+      "lines": 777,
+      "code_lines": 596,
+      "code_nonspace_chars": 36546
+    },
+    "target_bridge": {
+      "lines": 25,
+      "code_lines": 25,
+      "code_nonspace_chars": 1451
+    },
+    "theorem_c_wrapper": {
+      "lines": 9,
+      "code_lines": 7,
+      "code_nonspace_chars": 385
+    },
+    "verified_lines_removed": 0
+  },
+  "cancellation": {
+    "prime": 535919,
+    "columns": [
+      "depth",
+      "compression",
+      "scalar_power",
+      "total"
+    ],
+    "units": "log(p), signed sharp height allowances; synthetic families",
+    "models": {
+      "gamma_1_to_535919": [
+        [
+          0,
+          -4,
+          4,
+          0
+        ],
+        [
+          1,
+          -2,
+          4,
+          2
+        ],
+        [
+          2,
+          0,
+          4,
+          4
+        ],
+        [
+          3,
+          2,
+          4,
+          6
+        ],
+        [
+          4,
+          4,
+          4,
+          8
+        ],
+        [
+          5,
+          6,
+          4,
+          10
+        ],
+        [
+          6,
+          8,
+          4,
+          12
+        ],
+        [
+          7,
+          10,
+          4,
+          14
+        ],
+        [
+          8,
+          12,
+          4,
+          16
+        ],
+        [
+          9,
+          14,
+          4,
+          18
+        ],
+        [
+          10,
+          16,
+          4,
+          20
+        ],
+        [
+          11,
+          18,
+          4,
+          22
+        ],
+        [
+          12,
+          20,
+          4,
+          24
+        ],
+        [
+          13,
+          22,
+          4,
+          26
+        ],
+        [
+          14,
+          24,
+          4,
+          28
+        ],
+        [
+          15,
+          26,
+          4,
+          30
+        ],
+        [
+          16,
+          28,
+          4,
+          32
+        ],
+        [
+          17,
+          30,
+          4,
+          34
+        ],
+        [
+          18,
+          32,
+          4,
+          36
+        ],
+        [
+          19,
+          34,
+          4,
+          38
+        ],
+        [
+          20,
+          36,
+          4,
+          40
+        ],
+        [
+          21,
+          38,
+          4,
+          42
+        ],
+        [
+          22,
+          40,
+          4,
+          44
+        ],
+        [
+          23,
+          42,
+          4,
+          46
+        ],
+        [
+          24,
+          44,
+          4,
+          48
+        ],
+        [
+          25,
+          46,
+          4,
+          50
+        ],
+        [
+          26,
+          48,
+          4,
+          52
+        ],
+        [
+          27,
+          50,
+          4,
+          54
+        ],
+        [
+          28,
+          52,
+          4,
+          56
+        ],
+        [
+          29,
+          54,
+          4,
+          58
+        ],
+        [
+          30,
+          56,
+          4,
+          60
+        ],
+        [
+          31,
+          58,
+          4,
+          62
+        ],
+        [
+          32,
+          60,
+          4,
+          64
+        ]
+      ],
+      "gamma_535919_to_1": [
+        [
+          0,
+          0,
+          -4,
+          -4
+        ],
+        [
+          1,
+          2,
+          -4,
+          -2
+        ],
+        [
+          2,
+          4,
+          -4,
+          0
+        ],
+        [
+          3,
+          6,
+          -4,
+          2
+        ],
+        [
+          4,
+          8,
+          -4,
+          4
+        ],
+        [
+          5,
+          10,
+          -4,
+          6
+        ],
+        [
+          6,
+          12,
+          -4,
+          8
+        ],
+        [
+          7,
+          14,
+          -4,
+          10
+        ],
+        [
+          8,
+          16,
+          -4,
+          12
+        ],
+        [
+          9,
+          18,
+          -4,
+          14
+        ],
+        [
+          10,
+          20,
+          -4,
+          16
+        ],
+        [
+          11,
+          22,
+          -4,
+          18
+        ],
+        [
+          12,
+          24,
+          -4,
+          20
+        ],
+        [
+          13,
+          26,
+          -4,
+          22
+        ],
+        [
+          14,
+          28,
+          -4,
+          24
+        ],
+        [
+          15,
+          30,
+          -4,
+          26
+        ],
+        [
+          16,
+          32,
+          -4,
+          28
+        ],
+        [
+          17,
+          34,
+          -4,
+          30
+        ],
+        [
+          18,
+          36,
+          -4,
+          32
+        ],
+        [
+          19,
+          38,
+          -4,
+          34
+        ],
+        [
+          20,
+          40,
+          -4,
+          36
+        ],
+        [
+          21,
+          42,
+          -4,
+          38
+        ],
+        [
+          22,
+          44,
+          -4,
+          40
+        ],
+        [
+          23,
+          46,
+          -4,
+          42
+        ],
+        [
+          24,
+          48,
+          -4,
+          44
+        ],
+        [
+          25,
+          50,
+          -4,
+          46
+        ],
+        [
+          26,
+          52,
+          -4,
+          48
+        ],
+        [
+          27,
+          54,
+          -4,
+          50
+        ],
+        [
+          28,
+          56,
+          -4,
+          52
+        ],
+        [
+          29,
+          58,
+          -4,
+          54
+        ],
+        [
+          30,
+          60,
+          -4,
+          56
+        ],
+        [
+          31,
+          62,
+          -4,
+          58
+        ],
+        [
+          32,
+          64,
+          -4,
+          60
+        ]
+      ]
+    }
+  }
+}

@@ -1,4 +1,14 @@
-# Riemann Hypothesis — Quaternionic Polar Closure
+# Research archive
+
+RQM Technologies keeps its experiments and their measured outcomes here. The [visual guide](README.md) follows Alpöge’s proof.
+
+- [Compact proof closeout and denominator cancellation](docs/theta-closeout.md) · [Audit results](results/theta-closeout.json)
+- [Local length examples and animations](docs/reading-the-proof.md)
+- [Projector experiment and replay instructions](direct-projector-replay.md)
+- [Theta-family witnesses, both arithmetic runs, and full-proof measurements](docs/theta-witnesses.md)
+- [Quaternionic descent and the limitations of paired minor data](quaternionic-descent.md)
+
+## Earlier quaternionic models
 
 **Status:** exploratory mathematical research, not a proof of the Riemann Hypothesis.  
 **Updated:** 2026-11-06  

@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-17",
+  "scope": "Standalone Lean checks, no compact project replay",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "sha256": {
+    "lean/ThetaIndexBound.lean": "a8b0bb1283bef7f43e51fe01a66166b7399aa9d04e76d7d1c04b37a1be20985c",
+    "lean/TwistedVolume.lean": "a90a11d095215f580357df93b308fe73402299add46d6487a4c0e446c1606be7",
+    "lean/check_theta_estimates.sh": "1d38fc4754b32cec3726b9d6ceaee3f320caf41284bddd44c0def4be89ed1c78",
+    "experiments/twisted_volume.py": "a576ef0fb32ccc377c0787a843252a8db8e0e628cffd4d8d13b57b97f1970466"
+  },
+  "lean_output": [
+    "Lean (version 4.35.0, x86_64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "'ThetaIndex.pair_totals' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ThetaIndex.marked' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ThetaIndex.Scales.index_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ThetaIndex.Scales.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ThetaIndex.Scales.relative_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TwistedVolume.paired_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TwistedVolume.central' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TwistedVolume.spectral' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TwistedVolume.gram' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TwistedVolume.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'TwistedVolume.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ]
+}

@@ -17,7 +17,7 @@ PINNED_SHA256 = {
 }
 
 
-def prepare(upstream, output, family_only):
+def prepare(upstream, output, family_only, place_minors=False):
     output.mkdir(parents=True, exist_ok=True)
     if any(output.iterdir()):
         raise ValueError("Choose an empty output directory.")
@@ -29,9 +29,12 @@ def prepare(upstream, output, family_only):
                     "ScalarPassage", "ThetaDepth", "ThetaCoordinates", "ThetaRowInput", "ThetaFamilyRow",
                     "ThetaChosenInputs", "ThetaRunSelectors", "ThetaRowBound", "ThetaRunRows", "ThetaTieParameters",
                     "ThetaTieRows", "ThetaHypRows", "ThetaRowPackages", "ThetaPairAssembly", "ThetaProjectorAtTies"]
+    if place_minors:
+        modules += ["MinorLength", "ThetaMinorBounds", "MinorRunSelectors"]
+    roots = ([LEAN / "minors"] if place_minors else []) + [HERE, LEAN, LEAN / "candidates"]
     for name in modules:
         filename = name + ".lean"
-        source = next(p for root in (HERE, LEAN, LEAN / "candidates") if (p := root / filename).is_file())
+        source = next(p for root in roots if (p := root / filename).is_file())
         text = source.read_text()
         if name in ("ThetaScalar", "ScalarCompletion"):
             text = "import FamilyExcessAdd\n" + text
@@ -65,6 +68,8 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("upstream", type=Path)
     cli.add_argument("output", type=Path)
-    cli.add_argument("--family-only", action="store_true")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--family-only", action="store_true")
+    mode.add_argument("--place-minors", action="store_true")
     args = cli.parse_args()
-    prepare(args.upstream, args.output, args.family_only)
+    prepare(args.upstream, args.output, args.family_only, args.place_minors)

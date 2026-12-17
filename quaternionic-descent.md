@@ -106,7 +106,9 @@ with the actual rLa witness and its weighted sum in each run. The
 counterexample concerns integral blocks in general. It does not establish
 that B occurs in an upstream theta family.
 
-No full-root variant was produced from this conjugation-invariant identity.
+The follow-up experiment derives the labelled minor inequalities at each place from the selected family’s quotient length and carries them through both projector rows. [Place-specific minor proof and full-root comparison](docs/theta-witnesses.md#place-specific-minors-in-the-two-arithmetic-runs)
+
+No full-root variant was produced from the conjugation-invariant identity alone.
 To replay with the pinned Lean project, run
 `lake env lean /absolute/path/to/ExteriorPowerDepth.lean` from the project
 directory. [Lean certificate](lean/candidates/ExteriorPowerDepth.lean)
