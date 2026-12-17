@@ -69,6 +69,50 @@ entries is the unit ideal even though each nonzero entry has norm
 5^(2k). Taking the norm of the ideal of minors is different from taking
 the ideal of the norms of individual minors.
 
+## What survives after taking every exterior power
+
+The Lean experiment tests diagonal blocks over the Gaussian integers. Fix
+π = 2+i and encode a diagonal entry as πᵃ conjugate(π)ᵇ. Each row below
+specifies one matrix by listing the three exponents in the same axis order.
+
+| Block | Exponents at π | Exponents at conjugate(π) | Surviving lengths at depth 3 |
+| --- | --- | --- | --- |
+| A | (0,3,3) | (6,3,3) | (0,3) |
+| B | (1,1,4) | (5,5,2) | (1,4) |
+
+For every subset of the three axes, Lean checks the exact Gaussian prime
+orders of the corresponding minor and the equality of its product with
+its conjugate for A and B. All off-diagonal exterior coefficients vanish
+for diagonal blocks. Thus the exterior Gram matrices agree in every
+degree. The paired valuations of the determinantal ideals also agree in
+degrees 0 through 3, with values (0,3,9,18). Even the full determinants
+have equal orders at each place separately.
+
+At π, the third axis of B has cut length 4 against the bound 3+0. At the
+conjugate place its first two axes have length 10 against 6+3. The
+allowance (0,3) is sharp for A by its diagonal Smith profile. For B,
+any allowance must be at least (1,4). With positive place weights u,v,
+the weighted cost increases by at least u+v, including when the allowances
+can be redistributed. These two places are within a local arithmetic
+comparison. Each of the two theta runs has its own family and budget.
+
+The positive Lean lemma works in arbitrary finite rank. If the minors
+stay labelled by place and d(k) is the local minimum valuation of the
+k-minors in Smith coordinates, then all coordinate cuts satisfy the
+allowance precisely when d(n) ≤ d(n−k)+ke+r for every k. Extending a
+coordinate bound to arbitrary subspaces uses the local lattice argument
+above. The theta-family obligation is to prove these labelled inequalities
+with the actual rLa witness and its weighted sum in each run. The
+counterexample concerns integral blocks in general. It does not establish
+that B occurs in an upstream theta family.
+
+The follow-up experiment derives the labelled minor inequalities at each place from the selected family’s quotient length and carries them through both projector rows. [Place-specific minor proof and full-root comparison](docs/theta-witnesses.md#place-specific-minors-in-the-two-arithmetic-runs)
+
+No full-root variant was produced from the conjugation-invariant identity alone.
+To replay with the pinned Lean project, run
+`lake env lean /absolute/path/to/ExteriorPowerDepth.lean` from the project
+directory. [Lean certificate](lean/candidates/ExteriorPowerDepth.lean)
+
 ## Where the discriminant estimate can enter
 
 [ONwith](https://github.com/Deicyde/riemann-hypothesis/blob/712a6aef8fe265fb6f3a5fa1f3101a017aec8fe9/src/Formalism/LocalToGlobal/IndefiniteForms/IndefiniteTree/ExampleSatisfiesConditionsAtFive.lean#L360)
