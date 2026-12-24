@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Inside the theta kernel</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #061120;
+      color: #f3f7ff;
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+      --sky: #a9bdd4;
+      --line: #243a53;
+      --mint: #6bf1da;
+    }
+    main {
+      width: min(1100px, 94%);
+      margin: auto;
+      padding: 26px 0;
+    }
+    header,
+    .controls,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font: clamp(30px, 4vw, 46px) Georgia;
+      margin: 4px 0;
+    }
+    small,
+    .tag {
+      font: 600 11px system-ui;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+      color: var(--sky);
+    }
+    .tag {
+      color: var(--mint);
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      background: #11253c;
+      border: 1px solid #30445d;
+      border-radius: 9px;
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: var(--mint);
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid white;
+    }
+    #play {
+      background: var(--mint);
+      color: #052332;
+      font-weight: 650;
+      min-width: 106px;
+    }
+    p {
+      margin: 6px 0;
+      color: var(--sky);
+    }
+    .stage {
+      background: radial-gradient(ellipse at 50% 45%, #122844, #081629 78%);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      margin-top: 18px;
+      overflow: hidden;
+    }
+    .ranks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-top: 18px;
+      text-align: center;
+    }
+    .ranks button {
+      background: none;
+      border: none;
+      padding: 0;
+      font: clamp(19px, 3vw, 28px) Georgia;
+      color: var(--sky);
+    }
+    .ranks button[aria-current="true"] {
+      color: #fff;
+    }
+    .marks {
+      margin: 9px auto 0;
+      display: flex;
+      justify-content: center;
+      gap: 3px;
+    }
+    .marks i {
+      width: clamp(13px, 2.6vw, 34px);
+      height: 4px;
+      border-radius: 2px;
+      background: var(--c);
+    }
+    #plot {
+      position: relative;
+      height: clamp(205px, 29vh, 315px);
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      width: min(24%, 160px);
+      height: 32%;
+      padding: 0;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+    }
+    .node span {
+      background: #0b1d31;
+      border-radius: 7px;
+      padding: 1px 9px;
+      font: 600 15px/1.55 system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    .node[aria-current="true"] span {
+      background: var(--c);
+      color: #071429;
+    }
+    #read {
+      background: #0e2036;
+      padding: 15px 24px;
+      border-top: 1px solid var(--line);
+      min-height: 117px;
+    }
+    #eq {
+      font: clamp(19px, 2.5vw, 28px)/1.5 Georgia;
+      margin-top: 4px;
+    }
+    #ex {
+      font-size: 14px;
+    }
+    .controls {
+      margin: 14px 0;
+    }
+    input {
+      flex: 1;
+      min-width: 50px;
+      accent-color: var(--mint);
+      height: 36px;
+      cursor: pointer;
+    }
+    output {
+      color: var(--sky);
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    details {
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
+      color: var(--sky);
+      font-size: 14px;
+    }
+    summary {
+      cursor: pointer;
+      color: white;
+    }
+    a {
+      color: var(--mint);
+    }
+    .formula {
+      font: 21px Georgia;
+      color: white;
+      margin: 14px 0;
+    }
+    #back {
+      font-size: 22px;
+      line-height: 1;
+      padding: 9px 13px;
+    }
+    @media (max-width: 650px) {
+      #plot {
+        height: clamp(160px, 24vh, 230px);
+      }
+      main {
+        padding: 14px 0;
+      }
+      .controls {
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      #scrub {
+        order: -1;
+        flex-basis: 100%;
+        margin: 0;
+      }
+      output {
+        margin-right: auto;
+      }
+      #read {
+        padding: 12px;
+        min-height: 137px;
+      }
+      .node span {
+        font-size: 13px;
+        padding: 2px 6px;
+      }
+      p {
+        font-size: 14px;
+      }
+      #play {
+        min-width: 86px;
+      }
+      select,
+      button {
+        padding: 10px;
+      }
+      .stage {
+        margin-top: 12px;
+      }
+      header {
+        gap: 4px;
+      }
+      .tag,
+      small {
+        font-size: 10px;
+      }
+    }
+    #read {
+      min-height: 166px;
+    }
+    #eq {
+      overflow-wrap: anywhere;
+    }
+    .ranks button {
+      font-size: clamp(17px, 2.2vw, 25px);
+    }
+    .ranks button small {
+      display: block;
+      margin: 6px 0;
+      letter-spacing: 0.5px;
+      font-size: 12px;
+    }
+    select {
+      max-width: 100%;
+      font-size: 14px;
+    }
+    .options {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 13px;
+    }
+    .options label {
+      font-size: 13px;
+      color: var(--sky);
+    }
+    .options select {
+      margin-left: 6px;
+    }
+    #note {
+      font-size: 14px;
+      padding: 0 20px 12px;
+      text-align: center;
+      color: var(--sky);
+    }
+    .ledger {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      margin: 0 0 14px;
+    }
+    .ledger div {
+      border-left: 1px solid var(--line);
+      font: clamp(17px, 2vw, 24px) Georgia;
+      padding: 6px;
+    }
+    .ledger div:first-child {
+      border: none;
+    }
+    .ledger small {
+      display: block;
+      letter-spacing: 0.8px;
+      margin-bottom: 5px;
+    }
+    #eq b {
+      font-weight: 400;
+      color: #ffda8b;
+    }
+    #eq i {
+      color: var(--mint);
+      font-style: normal;
+    }
+    #read p {
+      max-width: 94ch;
+    }
+    .formula {
+      line-height: 1.5;
+    }
+    @media (max-width: 600px) {
+      .options {
+        gap: 6px;
+      }
+      .options label {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .options select {
+        padding: 8px;
+      }
+      .ranks button small {
+        font-size: 11px;
+      }
+      #read {
+        min-height: 215px;
+      }
+      .ledger small {
+        font-size: 10px;
+      }
+      #eq {
+        font-size: 18px;
+      }
+      #note {
+        font-size: 12px;
+      }
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: 55% 45%;
+      align-items: center;
+      background: radial-gradient(circle at 27% 50%, #153251, #081627 54%);
+    }
+    #plot {
+      height: clamp(370px, 54vh, 545px);
+      touch-action: manipulation;
+    }
+    #read {
+      background: transparent;
+      border: 0;
+      padding: 20px 30px 20px 8px;
+    }
+    #heading {
+      font: clamp(26px, 3vw, 38px)/1.12 Georgia;
+      margin: 14px 0;
+    }
+    #ex {
+      font-size: 16px;
+      line-height: 1.55;
+      min-height: 5em;
+    }
+    #eq {
+      font: clamp(21px, 2.2vw, 28px)/1.35 Georgia;
+      border-top: 1px solid #31465b;
+      padding-top: 14px;
+      margin: 16px 0 10px;
+    }
+    #gain {
+      color: var(--sky);
+      font-size: 15px;
+    }
+    #gain strong {
+      font: 23px Georgia;
+      color: white;
+      margin-left: 10px;
+    }
+    .ranks {
+      display: flex;
+      gap: 6px;
+      padding-top: 12px;
+      flex-wrap: wrap;
+    }
+    .ranks button {
+      flex: 1;
+      font: 500 14px system-ui;
+      padding: 10px 4px;
+      border-bottom: 2px solid var(--line);
+      border-radius: 0;
+    }
+    .ranks button[aria-current="true"] {
+      border-color: var(--mint);
+      background: #10243a;
+    }
+    #note {
+      padding: 0;
+      text-align: left;
+      margin: 12px 0;
+      color: var(--sky);
+    }
+    #note span {
+      white-space: nowrap;
+    }
+    #inspect {
+      position: absolute;
+      left: 3%;
+      bottom: 3%;
+      right: 3%;
+      text-align: center;
+      pointer-events: none;
+      font-size: 14px;
+      color: #dfedff;
+    }
+    #inspect:not(:empty) {
+      background: #081629ee;
+      border-radius: 8px;
+      padding: 6px;
+    }
+    @media (max-width: 720px) {
+      .stage {
+        display: block;
+        background: radial-gradient(circle at 50% 24%, #153251, #081627 56%);
+      }
+      #plot {
+        height: clamp(242px, 36vh, 335px);
+      }
+      #read {
+        padding: 0 15px 14px;
+        min-height: 214px;
+      }
+      #ex {
+        font-size: 14px;
+        min-height: 4.5em;
+      }
+      #heading {
+        font-size: 24px;
+        margin: 8px 0;
+      }
+      #eq {
+        font-size: 21px;
+        padding-top: 8px;
+        margin: 6px 0;
+      }
+      #note {
+        font-size: 12px;
+      }
+      .ranks button {
+        font-size: 12px;
+      }
+      h1 {
+        font-size: 29px;
+      }
+      .stage {
+        margin-top: 10px;
+      }
+      .controls {
+        margin: 6px 0;
+      }
+      .options {
+        margin-bottom: 12px;
+      }
+    }
+    #plot {
+      height: clamp(400px, 53vh, 510px);
+    }
+    .ranks {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+    }
+    #heading {
+      font-size: clamp(24px, 3vw, 34px);
+    }
+    #ex {
+      min-height: 6em;
+    }
+    #eq {
+      font-size: clamp(18px, 2vw, 24px);
+    }
+    #gain {
+      font-size: 14px;
+      margin-top: 14px;
+    }
+    #order button {
+      padding: 7px 12px;
+      font-family: Georgia;
+      font-size: 18px;
+    }
+    #order button[aria-pressed="true"] {
+      color: var(--mint);
+      border-color: var(--mint);
+    }
+    #order {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    #order small {
+      letter-spacing: 0.6px;
+      margin-right: 5px;
+    }
+    header {
+      gap: 10px;
+    }
+    #note {
+      line-height: 1.5;
+    }
+    #read {
+      padding-right: 24px;
+    }
+    @media (max-width: 720px) {
+      .ranks {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+      }
+      #plot {
+        height: min(75vw, 330px);
+      }
+      #read {
+        min-height: 220px;
+        padding: 0 16px 10px;
+      }
+      #ex {
+        min-height: 0;
+      }
+      #eq {
+        margin-top: 8px;
+      }
+      #gain {
+        margin-top: 6px;
+        font-size: 13px;
+      }
+      .ranks button {
+        padding: 7px 0;
+      }
+      #heading {
+        font-size: 22px;
+      }
+      #order button {
+        padding: 5px 12px;
+      }
+      #order small {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <div class="tag">Theta lifts &nbsp; / &nbsp; The calculation</div>
+        <h1>Inside the theta kernel</h1>
+      </div>
+      <div id="order">
+        <small>Classical example</small><button aria-pressed="true">λ⁴</button
+        ><button aria-pressed="false">λ²</button>
+      </div>
+    </header>
+    <div class="ranks" aria-label="Jump to chapter"></div>
+    <section class="stage">
+      <div id="plot">
+        <canvas
+          aria-label="Animated Gaussian lattice sum, derivative selection, matrix contraction and local divisibility"
+        ></canvas>
+      </div>
+      <div id="read" aria-live="polite">
+        <div class="tag" id="step"></div>
+        <h2 id="heading"></h2>
+        <p id="ex"></p>
+        <div id="eq"></div>
+        <div id="gain"></div>
+      </div>
+    </section>
+    <div class="controls">
+      <button id="back" aria-label="Restart" title="Restart">↺</button
+      ><button id="play">▶ Play</button>
+      <input
+        type="range"
+        id="scrub"
+        min="0"
+        max="48"
+        step=".01"
+        value="0"
+        aria-label="Animation time in seconds"
+      />
+      <output id="clock"></output
+      ><select id="speed" aria-label="Playback speed">
+        <option value=".5">0.5×</option>
+        <option value="1" selected>1×</option>
+        <option value="2">2×</option>
+      </select>
+    </div>
+    <p id="note">
+      The first three chapters compute a classical example over the Gaussian integers. The last
+      three trace the proof’s formulas symbolically. The numerical example does not supply the
+      proof’s arithmetic data.
+    </p>
+    <details>
+      <summary>Check the numerical kernel</summary>
+      <p>
+        For L = L′ = ℤ[i], every lattice map is multiplication by a Gaussian integer λ = a + bi. The
+        classical series is Θ(z) = ∑ exp(−π|λ|² + zλ). Taking the dth derivative at zero gives K = ∑
+        λᵈ exp(−π|λ|²). The display groups by n = a² + b² and sums through n = 64. Conjugate pairs
+        cancel the imaginary parts. Quarter turns cancel the entire second derivative exactly.
+      </p>
+      <div class="formula" id="check"></div>
+      <p>
+        The symmetry group has four elements. For d = 4, the classical lift sends f(L) to K f(L)/4.
+        For d = 2, symmetry forces the source form to vanish as well.
+      </p>
+      <p>
+        <a href="https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper_v2.pdf#page=182"
+          >Definition O16 and Lemma O18, pp. 182–183</a
+        >
+      </p>
+    </details>
+    <details>
+      <summary>From the series to a higher-rank lift</summary>
+      <p>
+        The chain uses a normalized function F for each class pair and a polynomial P determined by
+        the weights and pairing. If F = ∑ cᵥ zᵛ and P = ∑ Pᵥ zᵛ, the derivative at zero retains
+        exactly matching exponents. Each match contributes Pᵥ v! cᵥ, with v! the product of the
+        individual factorials. The illustration isolates a single two-by-two minor to show the
+        signs. The full polynomial can involve products of many minors.
+      </p>
+      <p>
+        For each target, sum ε(L,L′) K(L,L′) f(L) / |Γ<sub>L</sub>| over source classes. Here |ε| =
+        1 and Γ is the source stabilizer. The three visible slots stand for the first, intermediate
+        and last terms of a sum of unspecified length. Repeat across targets before applying the
+        next map. The ranks 8, 24 and 40 only illustrate the rank constraints.
+      </p>
+      <p>
+        <a href="https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper_v2.pdf#page=48"
+          >II.49–50</a
+        >
+        ·
+        <a href="https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper_v2.pdf#page=181"
+          >III.291</a
+        >
+        ·
+        <a href="https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper_v2.pdf#page=183"
+          >Hypothesis O19 and normalization caveat</a
+        >
+      </p>
+    </details>
+    <details>
+      <summary>Where does each gain come from?</summary>
+      <p>
+        The determinant identity limits how often a common direction can occur in a product of
+        minors. See
+        <a href="https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper_v2.pdf#page=46"
+          >§6.4, equations II.46–48</a
+        >
+        for the additional valuation hypotheses.
+      </p>
+      <p>
+        Fix a place w above a retained signal prime p ≤ X″. For lift j, each top site t and odd
+        exponent h give a candidate term. Write [x]₊ = max(x, 0).
+      </p>
+      <div class="formula">
+        Bⱼ(t,h) = [(aₜ − 8S<sub>c</sub>)/pʰ − wtⱼ(cell(p,t,h)) + κⱼ − 4S<sub>c</sub>]₊
+      </div>
+      <p>
+        The derivative order aₜ supplies the numerator. The weight depends on the cell reached by
+        pʰ. The shift κⱼ = (k + (2j−1)(t₀+1))/2 depends on rank. S<sub>c</sub> is the construction’s
+        scale parameter. A term contributes only if the expression inside the brackets is positive.
+      </p>
+      <div class="formula">
+        gⱼ = ∑<sub>Q</sub> [ ∑<sub>t ∈ T(Q)</sub> ∑<sub>h odd ≥ 1</sub> Bⱼ(t,h) − dl(Q) ]₊
+      </div>
+      <p>
+        Q runs over orbits of sites. The loss dl(Q) = C₁ n(Q) Nₘ² logₚ(2a) + C₂ |T(Q)| logₚ²(2a) is
+        charged once per orbit per lift. At signal primes there are no excluded odd powers or served
+        orbits. Above the cutoff the definition sets both gains to zero.
+      </p>
+      <p>
+        <a
+          href="https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper_v2.pdf#page=107"
+          target="_blank"
+          rel="noopener"
+          >Rubinstein, equations III.123–125 and Proposition L10</a
+        >
+      </p>
+    </details>
+    <details>
+      <summary>How does the sum become a divisibility bound?</summary>
+      <p>
+        At a fixed place w and for a fixed member α, let Δⱼ = gⱼ + φ(j,w) − err(α,j,w). For a chain
+        of m lifts and the specified lattice elements and generators, the period pairing is zero or
+        satisfies
+      </p>
+      <div class="formula">
+        v<sub>w</sub>(⟨y,y′⟩<sub>α</sub>) ≥ ⌊ e<sub>w</sub> ∑<sub>j=1…m</sub> Δⱼ ⌋.
+      </div>
+      <p>
+        The ramification index e<sub>w</sub> converts the units to prime ideal exponents. Round down
+        once after adding all terms. A positive bound of b means membership in the bth power of the
+        local prime ideal. The separate lattice comparison subtracts τ(w) from the sum of the gains.
+        This is a bound on the whole pairing, not a measured exponent for each intermediate value.
+      </p>
+      <p>
+        <a
+          href="https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper_v2.pdf#page=101"
+          target="_blank"
+          rel="noopener"
+          >Equations III.105–109 and the lattice comparison on page 104</a
+        >
+      </p>
+    </details>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      canvas = $("canvas"),
+      ctx = canvas.getContext("2d"),
+      plot = $("#plot");
+    let t = 0,
+      d = 4,
+      last = 0,
+      playing = false,
+      prev = "",
+      W,
+      H,
+      frame;
+    const mint = "#60ebd6",
+      violet = "#bca5ff",
+      gold = "#ffda87",
+      coral = "#ff947a",
+      white = "#f3f8ff",
+      dim = "#a7bfd7",
+      tau = 2 * Math.PI;
+    const times = [0, 6, 13, 21, 30, 39],
+      tabs = [],
+      clamp = (x) => Math.min(1, Math.max(0, x)),
+      ease = (x) => {
+        x = clamp(x);
+        return x * x * (3 - 2 * x);
+      },
+      mix = (a, b, u) => a + (b - a) * u;
+    function jump(time) {
+      playing = false;
+      t = time;
+      paint();
+    }
+    ["Lattice", "Derivative", "Sum", "Minor", "Lift twice", "Divisibility"].forEach((name, i) => {
+      let b = document.createElement("button");
+      b.textContent = name;
+      b.onclick = () => jump(times[i]);
+      $(".ranks").append(b);
+      tabs.push(b);
+    });
+    document.querySelectorAll("#order button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          d = i ? 2 : 4;
+          document
+            .querySelectorAll("#order button")
+            .forEach((x) => x.setAttribute("aria-pressed", x === b));
+          jump(6);
+          toggle();
+        }),
+    );
+    const shells = Array.from({ length: 65 }, () => []);
+    for (let a = -8; a <= 8; a++)
+      for (let b = -8; b <= 8; b++) {
+        let n = a * a + b * b;
+        if (n <= 64)
+          shells[n].push({ a, b, n, 2: a * a - b * b, 4: a ** 4 - 6 * a * a * b * b + b ** 4 });
+      }
+    const term = (n, k) =>
+      shells[n].reduce((s, x) => s + (k ? x[k] : 1), 0) * Math.exp(-Math.PI * n);
+    const sum = (k, m = 64) => shells.reduce((s, _, i) => s + (i <= m ? term(i, k) : 0), 0);
+    $("#check").textContent =
+      "Θ(0) ≈ " + sum(0).toFixed(9) + "   ·   K₄ ≈ " + sum(4).toFixed(9) + "   ·   K₂ = " + sum(2);
+    function txt(v, x, y, size = 18, c = white, a = 1, plain = false) {
+      ctx.globalAlpha = clamp(a);
+      ctx.font = (plain ? "500 " : "") + size + "px " + (plain ? "system-ui" : "Georgia");
+      ctx.fillStyle = c;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(v, x, y);
+    }
+    function line(x, y, X, Y, c = dim, a = 0.5, w = 1) {
+      ctx.globalAlpha = clamp(a);
+      ctx.lineWidth = w;
+      ctx.strokeStyle = c;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(X, Y);
+      ctx.stroke();
+    }
+    function dot(x, y, r, c, a = 1) {
+      ctx.globalAlpha = clamp(a);
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, tau);
+      ctx.fill();
+    }
+    function box(x, y, w, h, c, a = 1) {
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - h / 2, w, h, 8);
+      ctx.fillStyle = c;
+      ctx.globalAlpha = 0.11 * a;
+      ctx.fill();
+      ctx.globalAlpha = 0.65 * a;
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = c;
+      ctx.stroke();
+    }
+    function arrow(x, y, X, Y, c, u) {
+      let v = ease(u),
+        dx = X - x,
+        dy = Y - y;
+      line(x, y, X, Y, c, 0.25);
+      line(x, y, x + dx * v, y + dy * v, c, 0.9, 2);
+      dot(x + dx * v, y + dy * v, 4, c);
+    }
+    function lattice() {
+      let u = ease((t - 2) / 3),
+        v = ease((t - 6) / 3),
+        fold = ease((t - 10) / 3),
+        k = d === 4 ? "⁴" : "²";
+      txt(t < 6 ? "λ = a + bi" : "λ" + k + " exp(−π |λ|²)", 0, -173, 23, mint);
+      for (let j = -3; j <= 3; j++)
+        line(j * 45, -142, j * 45, 142, dim, (j ? 0.12 : 0.44) * (1 - fold));
+      for (let j = -3; j <= 3; j++)
+        line(-142, j * 45, 142, j * 45, dim, (j ? 0.15 : 0.54) * (1 - fold));
+      for (let a = -3; a <= 3; a++)
+        for (let b = -3; b <= 3; b++) {
+          let n = a * a + b * b,
+            x = a * 45,
+            y = -b * 45,
+            weight = Math.exp(-Math.PI * n),
+            real = d === 4 ? a ** 4 - 6 * a * a * b * b + b ** 4 : a * a - b * b;
+          let row = [1, 2, 4, 5].indexOf(n),
+            l = shells[n].findIndex((p) => p.a === a && p.b === b),
+            dest = -116 + row * 53 + (n === 5 ? Math.floor(l / 4) * 16 - 8 : 0);
+          let active = n === 1 || n === 2,
+            sign = real > 0 ? mint : coral;
+          let alpha = mix(1, 0.16 + 0.84 * Math.pow(weight, 0.14), u);
+          if (active) alpha = mix(alpha, 1, v);
+          if (n === 0) alpha *= 1 - v;
+          if (row < 0) alpha *= 1 - fold;
+          else alpha = mix(alpha, 1, fold);
+          let X = mix(x, -81 + 21 * (l % 4), fold),
+            Y = mix(y, dest, fold);
+          dot(
+            X,
+            Y,
+            mix(mix(5, 3 + 14 * Math.pow(weight, 0.25), u), 5, fold),
+            v > 0.45 && (active || fold > 0.2) ? sign : mint,
+            alpha,
+          );
+          if (active && v > 0.35) txt(real > 0 ? "+" : "−", X, Y, 15, white, v * (1 - fold));
+        }
+      if (fold > 0)
+        [1, 2, 4, 5].forEach((r, i) => txt("n = " + r, -145, -116 + i * 53, 18, dim, fold));
+      txt(
+        t < 2
+          ? "One point per map"
+          : t < 6
+            ? "Gaussian weight fades with distance"
+            : d === 4
+              ? "Axes add  ·  diagonals subtract"
+              : "Quarter turns reverse the sign",
+        0,
+        170,
+        16,
+        dim,
+        1,
+        true,
+      );
+    }
+    function total() {
+      let u = t - 13,
+        rows = [1, 2, 4, 5],
+        n = rows.filter((r, i) => u >= i * 1.4 + 1.12).pop() || 0,
+        end = ease((u - 5.7) / 1.6);
+      txt("Sum by squared distance", 0, -173, 17, dim, 1, true);
+      rows.forEach((r, i) => {
+        let y = -116 + i * 53,
+          f = ease((u - i * 1.4) / 1.12),
+          v = term(r, d),
+          c = v < 0 ? coral : mint;
+        txt("n = " + r, -145, y, 18, dim);
+        for (let [l, p] of shells[r].entries()) {
+          let x = -81 + 21 * (l % 4),
+            Y = y + (shells[r].length > 4 ? Math.floor(l / 4) * 16 - 8 : 0);
+          dot(mix(x, 51, f), Y + (y - Y) * f, 5, p[d] > 0 ? mint : coral, 1 - f);
+        }
+        txt((v > 0 ? "+" : "") + v.toFixed(9), 79, y, 20, c, f);
+      });
+      line(-165, 80, 165, 80);
+      txt(
+        (u < 5.7 ? "Subtotal = " : "K" + (d === 4 ? "₄" : "₂") + " ≈ ") +
+          sum(d, u > 5.7 ? 64 : n).toFixed(9),
+        0,
+        112,
+        26,
+        gold,
+      );
+      txt("K / 4 ≈ " + (sum(d) / 4).toFixed(9), 0, 159, 22, white, end);
+    }
+    function minor() {
+      let u = t - 21,
+        a = ease((u - 1) / 1.8),
+        b = ease((u - 3) / 1.8),
+        f = ease((u - 5) / 2.6);
+      txt("P(∂) = ∂₁₁∂₂₂ − ∂₁₂∂₂₁", 0, -169, 23);
+      let cells = ["z₁₁", "z₁₂", "z₂₁", "z₂₂"];
+      for (let i = 0; i < 4; i++) {
+        let diag = i === 0 || i === 3,
+          x = i % 2 ? 61 : -61,
+          y = i < 2 ? -98 : -8,
+          c = diag ? mint : coral;
+        let X = mix(x, diag ? -97 : 97, f),
+          Y = mix(y, i < 2 ? -103 : -45, f);
+        box(X, Y, 91 - 15 * f, 58 - 14 * f, c, 0.38 + 0.62 * (diag ? a : b));
+        txt(cells[i], X, Y, 25, c);
+      }
+      if (f < 0.1) {
+        arrow(-37, -80, 37, -26, mint, a);
+        if (b > 0) arrow(37, -80, -37, -26, coral, b);
+      }
+      for (let s of [-1, 1]) {
+        let x = s * 97,
+          c = s < 0 ? mint : coral;
+        line(x, -17, x, 34, c, f, 2);
+        txt(s < 0 ? "+ c₁₀₀₁" : "− c₀₁₁₀", x, 63, 25, c, f);
+      }
+      txt("c₁₀₀₁ − c₀₁₁₀", 0, 122, 29, gold, ease((u - 6.5) / 1.5));
+      txt("One 2 × 2 minor", 0, 171, 16, dim, 1, true);
+    }
+    function lift() {
+      let u = t - 30,
+        second = u >= 4.5,
+        local = u % 4.5,
+        fade = second ? 0 : ease((local - 3.5) / 1),
+        j = second ? "₂" : "₁",
+        start = second ? "f₁" : "f",
+        out = second ? "f₂" : "f₁",
+        c = second ? gold : violet;
+      txt(second ? "Rank 24 → 40" : "Rank 8 → 24", 0, -168, 23, c);
+      for (let i = 0; i < 3; i++) {
+        let x = (i - 1) * 125,
+          f = ease((local - 0.48 * i) / 1.75),
+          src = second ? violet : mint;
+        box(x, -106, 101, 43, src);
+        txt(
+          i === 1 ? "⋯" : start + (second ? (i ? "(Mₙ)" : "(M₁)") : i ? "(Lₙ)" : "(L₁)"),
+          x,
+          -106,
+          21,
+          src,
+        );
+        let v = ease((local - 0.48 * i - 1.1) / 1.6);
+        arrow(x, -83, x, -29, src, f);
+        box(x, -6, 111, 45, c, 0.35 + 0.65 * f);
+        txt(i === 1 ? "⋯" : "εK" + j + " / |Γ|", x, -6, 18, c, 0.35 + 0.65 * f);
+        arrow(x, 17, 0, 91, c, v);
+      }
+      dot(0, 92, 22, "#132841");
+      txt("Σ", 0, 92, 32, c);
+      txt(out + (second ? "(N)" : "(M)"), 0, 149, 26, c, ease((local - 2.4) / 0.8) * (1 - fade));
+      if (fade)
+        for (let i = 0; i < 3; i++)
+          dot(mix(0, (i - 1) * 125, fade), mix(146, -106, fade), 5, c, 1 - fade * 0.4);
+    }
+    function localBound() {
+      let u = t - 39,
+        f = ease((u - 1) / 2),
+        g = ease((u - 4) / 2);
+      txt("det(X + sb, Y + tb)", 0, -167, 23);
+      for (let i = 0; i < 2; i++) {
+        let x = (i ? 1 : -1) * 62,
+          c = i ? gold : mint;
+        box(x, -93, 86, 82, c);
+        txt(i ? "Y" : "X", x, -93, 26, c, 1 - f);
+        txt("b", x, -93, 28, c, f);
+      }
+      txt("st × det(b, b) = 0", 0, -19, 24, coral, f);
+      for (let i = 0; i < 3; i++) {
+        let x = (i - 1) * 125;
+        txt(["p", "p³", "p⁵ …"][i], x, 40, 20, mint, g);
+        arrow(x, 61, 0, 99, violet, g);
+      }
+      txt("[A / pʰ − wₕ]₊", 0, 127, 24, violet, g * (1 - ease((u - 6) / 1.3)));
+      txt("g₁ + g₂ ≥ g₁ ≥ 0", 0, 127, 25, gold, ease((u - 6) / 1.3));
+      txt("Before pairing corrections", 0, 167, 16, dim, ease((u - 6) / 1.3), true);
+    }
+    function paint() {
+      let ch = times.filter((x) => x <= t).length - 1,
+        part =
+          [0, 2, 6, 10, 13, 18.7, 21, 26, 30, 34.5, 39, 43, 46].filter((x) => x <= t).length - 1;
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      let z = Math.min(W / 402, H / 390);
+      ctx.scale(z, z);
+      [lattice, lattice, total, minor, lift, localBound][ch]();
+      ctx.restore();
+      if (prev !== part + "-" + d) {
+        prev = part + "-" + d;
+        tabs.forEach((b, i) => b.setAttribute("aria-current", i === ch));
+        let fourth = d === 4;
+        let data = [
+          [
+            "Start with a pair of lattices",
+            "Take L = L′ = ℤ[i]. Every dot represents a map from one lattice to the other. The point a + bi acts by multiplication.",
+            "λ ∈ Hom(L, L′) = ℤ[i]",
+            "A small window on an infinite lattice",
+          ],
+          [
+            "Distant maps fade",
+            "Each map contributes an exponential. At z = 0 the Gaussian weight makes nearby maps dominate. The origin contributes 1.",
+            "Θ(z) = ∑ exp(−π|λ|² + zλ)",
+            "Θ(0) ≈ " + sum(0).toFixed(9) + " · Dot sizes use a compressed scale.",
+          ],
+          [
+            "Differentiate at zero",
+            "Each derivative brings down one factor of λ. The origin drops out. Watch the four nearest neighbors and the four diagonals.",
+            "K = Θ⁽" +
+              (fourth ? "⁴" : "²") +
+              "⁾(0) = ∑ λ" +
+              (fourth ? "⁴" : "²") +
+              " e<sup>−π|λ|²</sup>",
+            "Teal adds. Coral subtracts.",
+          ],
+          [
+            fourth ? "Four rotations reinforce" : "Four rotations cancel",
+            fourth
+              ? "On the axes, each fourth power is 1. At the nearest diagonals, each is −4. Group the terms by squared distance n."
+              : "A quarter turn multiplies λ by i. Its square changes sign, so each group sums to zero.",
+            "(iλ)" + (fourth ? "⁴ = λ⁴" : "² = −λ²"),
+            "Only the nearest two groups are highlighted.",
+          ],
+          [
+            "Add the weighted terms",
+            fourth
+              ? "The first group contributes 4 exp(−π). The next subtracts 16 exp(−2π). Beyond those, the Gaussian suppresses most of the remaining sum."
+              : "Every group cancels exactly by symmetry. The associated weight-two source space is also zero.",
+            "K = ∑ₙ e<sup>−πn</sup> ∑<sub>|λ|²=n</sub> λ" + (fourth ? "⁴" : "²"),
+            "Dots show signs of real parts. Conjugate terms cancel imaginary parts.",
+          ],
+          [
+            "Account for symmetry",
+            "The four units 1, −1, i and −i preserve this lattice. The lift divides by four when it applies this kernel to the source value.",
+            "(Tf)(L′) = K f(L) / 4",
+            "Computed through squared distance 64. Switch λ⁴ and λ² to compare.",
+          ],
+          [
+            "From one variable to a matrix",
+            "The proof uses a normalized function F in many variables. Here is one two-by-two determinant. Its two diagonal products select different terms of the Taylor series.",
+            "K(L,L′) = P(∂) F(0)",
+            "One minor shown. The full operator can involve products of minors.",
+          ],
+          [
+            "Keep only matching powers",
+            "After differentiation, extra powers vanish at zero and missing powers give zero. One diagonal contributes positively and the other negatively.",
+            "P(∂) F(0) = ∑ᵥ Pᵥ v! cᵥ",
+            "The four digits record exponents in row order. For these two terms v! = 1.",
+          ],
+          [
+            "Compute one target",
+            "For every source class L, apply its kernel to f(L), multiply by the phase ε and divide by the symmetry count. Sum down to one target M. Repeat for all M.",
+            "f₁(M) = ∑<sub>L</sub> ε K₁(L,M) f(L) / |Γ<sub>L</sub>|",
+            "The rank labels use the small rank example. The number of classes is separate.",
+          ],
+          [
+            "Reuse the entire output",
+            "All the first lift’s target values now form the input. A new kernel combines these values using the intermediate symmetry counts.",
+            "f₂(N) = ∑<sub>M</sub> ε K₂(M,N) f₁(M) / |Γ<sub>M</sub>|",
+            "The second kernel has its own weights and differential operator.",
+          ],
+          [
+            "Why a term disappears",
+            "Zoom into the local calculation. Push both columns of a determinant in the same direction b. The mixed term vanishes because two identical columns have determinant zero.",
+            "[st] det(X + sb, Y + tb) = 0",
+            "One minor can absorb at most one such factor.",
+          ],
+          [
+            "Turn vanishing into a bound",
+            "The vanishing limits which terms survive. Combined with factorial valuations, these limits leave positive parts at odd prime powers. Orbit losses still have to be deducted.",
+            "∑<sub>h odd</sub> [A / pʰ − wₕ]₊ − D₀",
+            "A is a derivative order, wₕ a capacity and D₀ a loss. See II.47.",
+          ],
+          [
+            "Add gains, then correct",
+            "Each lift contributes a nonnegative gain, possibly zero. For a nonzero admissible pairing the corrected terms Δⱼ = gⱼ + φⱼ − errⱼ enter the valuation bound.",
+            "v<sub>w</sub>(pairing) ≥ ⌊e<sub>w</sub>(Δ₁ + Δ₂)⌋",
+            "The classical lattice sum does not determine this exponent.",
+          ],
+        ][part];
+        $("#step").textContent =
+          (ch < 3 ? "Classical example" : "Proof structure") + "  /  0" + (ch + 1) + " of 06";
+        ["heading", "ex", "eq", "gain"].forEach((id, i) => ($("#" + id).innerHTML = data[i]));
+      }
+      $("#play").textContent = playing ? "Ⅱ Pause" : t >= 48 ? "↻ Replay" : "▶ Play";
+      $("#scrub").value = t;
+      $("#clock").value = "0:" + String(Math.floor(t)).padStart(2, "0") + " / 0:48";
+    }
+    function resize() {
+      W = plot.clientWidth;
+      H = plot.clientHeight;
+      let ratio = Math.min(devicePixelRatio, 2);
+      canvas.width = W * ratio;
+      canvas.height = H * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      paint();
+    }
+    function tick(now) {
+      if (!playing) return;
+      t = Math.min(
+        48,
+        t + Math.max(0, Math.min(0.12, (now - last) / 1000)) * Number($("#speed").value),
+      );
+      last = now;
+      if (t >= 48) playing = false;
+      paint();
+      if (playing) frame = requestAnimationFrame(tick);
+    }
+
+    function toggle() {
+      playing = !playing;
+      if (t >= 48) t = 0;
+      last = performance.now();
+      paint();
+      cancelAnimationFrame(frame);
+      if (playing) frame = requestAnimationFrame(tick);
+    }
+    $("#play").onclick = toggle;
+    $("#back").onclick = () => jump(0);
+    $("#scrub").oninput = (e) => jump(+e.target.value);
+    new ResizeObserver(resize).observe(plot);
+    resize();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) toggle();
+  </script>
+</html>

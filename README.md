@@ -24,6 +24,8 @@ Read the map **from the bottom up** to see which questions the proof has to answ
 4. **[Where does divisibility enter the lifts?](docs/divisibility-in-theta-lifts.md)** Apply a sum-and-difference rule twice. Prove that both outputs are even for every integer input.
 5. **[When is the divisibility gain enough?](docs/divisibility-size-and-level.md)** Use a number line to see when the only possible answer is zero, and when a nonzero answer becomes possible again.
 
+**[Animation for Lesson 4 · Follow the prime 3](docs/divisibility-in-theta-lifts.md#follow-the-prime-3)**. One path through two theta kernels picks up eight factors of 3. How many survive when you add every path?
+
 ## How the three main theorems fit together
 
 The compact proof compares two bounds on the same geometric volume. Imagine vectors forming a parallelogram. Short sides limit its area from above. If the vectors have integer coordinates and are independent, their determinant is a nonzero integer, so the area is at least one. The proof develops a much more powerful version of this comparison in higher dimensions.
