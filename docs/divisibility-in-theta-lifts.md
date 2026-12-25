@@ -20,7 +20,7 @@ In the first coordinate the two copies of $b$ cancel; in the second the two copi
 
 A single contribution can be highly divisible even when the full sum has fewer factors. **Pause when you see eight factors of 3.** How many do you expect to survive after adding the other contributions?
 
-[Download the interactive animation](https://github.com/RQM-Technologies-dev/riemann-hypothesis/raw/refs/heads/main/docs/interactive/prime-three.html) and open the saved HTML file in a browser. Choose **All paths** to check your prediction. The preview below follows the same calculation.
+[Play Follow the prime 3](https://rqm-technologies-dev.github.io/riemann-hypothesis/prime-three.html) in your browser. Choose **All paths** to check your prediction. The preview below follows the same calculation.
 
 ![Four factors of 3 enter at each step. The selected path contributes 6561, but the sum of all paths of degree 18 is 4653, divisible by 9 and not by 27.](figures/prime-three.gif)
 
@@ -54,7 +54,7 @@ Since $4653=3^2\cdot517$ and 517 leaves remainder 1 on division by 3, the full c
 
 This two-step calculation extends the classical rank-one example. Its exponents belong to formal coefficients. The higher-rank proof requires its own local estimates. The animation’s final chapters show [a separate local estimate](https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/zeta-paper_v2.pdf#page=13) and how corrected gains enter a bound for the whole chain.
 
-[Download the companion animation on theta kernels](https://github.com/RQM-Technologies-dev/riemann-hypothesis/raw/refs/heads/main/docs/interactive/theta-kernel.html) to compare second and fourth derivatives. The [prime trace](interactive/prime-three.html) and [kernel animation](interactive/theta-kernel.html) both run offline.
+[Play Inside the theta kernel](https://rqm-technologies-dev.github.io/riemann-hypothesis/theta-kernel.html) to compare second and fourth derivatives. [Open both interactive lessons](https://rqm-technologies-dev.github.io/riemann-hypothesis/) on GitHub Pages.
 
 ## What does this buy?
 

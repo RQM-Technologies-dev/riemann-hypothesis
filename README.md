@@ -24,7 +24,7 @@ Read the map **from the bottom up** to see which questions the proof has to answ
 4. **[Where does divisibility enter the lifts?](docs/divisibility-in-theta-lifts.md)** Apply a sum-and-difference rule twice. Prove that both outputs are even for every integer input.
 5. **[When is the divisibility gain enough?](docs/divisibility-size-and-level.md)** Use a number line to see when the only possible answer is zero, and when a nonzero answer becomes possible again.
 
-**[Animation for Lesson 4 · Follow the prime 3](docs/divisibility-in-theta-lifts.md#follow-the-prime-3)**. One path through two theta kernels picks up eight factors of 3. How many survive when you add every path?
+**[Interactive lessons](https://rqm-technologies-dev.github.io/riemann-hypothesis/)** · [Inside the theta kernel](https://rqm-technologies-dev.github.io/riemann-hypothesis/theta-kernel.html) shows when symmetry makes terms cancel. In [Follow the prime 3](https://rqm-technologies-dev.github.io/riemann-hypothesis/prime-three.html), count the factors along one path, then see how many survive the full sum. Both run in your browser.
 
 ## How the three main theorems fit together
 
